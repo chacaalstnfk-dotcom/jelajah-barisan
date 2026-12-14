@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>[hidden]{display:none!important}:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}</style>
+<title>Jelajah Barisan</title>
+<meta name="claude:search" content="Media pembelajaran interaktif matematika kelas X MA tentang barisan dan deret aritmetika dan geometri, disusun dengan sintaks inquiry learning: orientasi, rumusan masalah, hipotesis, pengumpulan dan pengujian data, kesimpulan. Berisi simulasi lipat kertas, tabungan, laboratorium data, latihan soal, dan tombol kumpulkan dengan koreksi otomatis.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: kepala tetap + stepper 9 langkah, satu langkah tampil per layar, kartu aktivitas bertumpuk; warna biru-hijau = aritmetika, jingga = geometri */
+:root{
+  --bg:#f3f6f9;--surface:#ffffff;--ink:#16202e;--muted:#566275;--line:#d6dde6;
+  --arit:#0e7490;--arit-soft:#e0f2f7;--geo:#c2410c;--geo-soft:#fdebdf;
+  --primary:#243b7a;--on-primary:#ffffff;--primary-soft:#e6ebf8;
+  --ok:#15803d;--ok-bg:#e3f5e8;--bad:#b91c1c;--bad-bg:#fde8e8;--warn-bg:#fff4d6;
+  --f-head:'Space Grotesk',system-ui,sans-serif;--f-body:'Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141b;--surface:#161f2a;--ink:#e6ebf2;--muted:#9aa7b8;--line:#2b3645;
+  --arit:#38bdf8;--arit-soft:#10303c;--geo:#fb923c;--geo-soft:#3a2314;
+  --primary:#8aa8f5;--on-primary:#0e141b;--primary-soft:#1c2744;
+  --ok:#4ade80;--ok-bg:#12301d;--bad:#f87171;--bad-bg:#3a1818;--warn-bg:#3a3010;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141b;--surface:#161f2a;--ink:#e6ebf2;--muted:#9aa7b8;--line:#2b3645;
+  --arit:#38bdf8;--arit-soft:#10303c;--geo:#fb923c;--geo-soft:#3a2314;
+  --primary:#8aa8f5;--on-primary:#0e141b;--primary-soft:#1c2744;
+  --ok:#4ade80;--ok-bg:#12301d;--bad:#f87171;--bad-bg:#3a1818;--warn-bg:#3a3010;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:880px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-head);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.6rem,5vw,2.2rem)}
+h2{font-size:1.4rem}h3{font-size:1.05rem}
+p{margin:0 0 .7em}
+.top{padding-top:22px;padding-bottom:10px}
+.top p{color:var(--muted);margin:6px 0 0}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--primary);background:var(--primary-soft);padding:3px 9px;border-radius:99px;margin-bottom:8px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.stepper{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto}
+.stepper button{flex:0 0 auto;font:600 .8rem var(--f-body);padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.stepper button[aria-current="step"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.stepper button.done:not([aria-current]){color:var(--ok);border-color:var(--ok)}
+.panel{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.card.arit{border-top:4px solid var(--arit)}.card.geo{border-top:4px solid var(--geo)}
+.card>h3{margin-bottom:8px}
+.lead{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.85rem;min-width:0}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--primary);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.btn{font:600 .9rem var(--f-body);padding:9px 15px;border-radius:9px;border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);cursor:pointer}
+.btn.alt{background:transparent;color:var(--primary)}
+.btn.a{background:var(--arit);border-color:var(--arit);color:var(--surface)}
+.btn.g{background:var(--geo);border-color:var(--geo);color:var(--surface)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;font-size:.88rem}
+th{background:var(--bg)}
+.big{font:700 1.6rem var(--f-head);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;font-weight:600}
+.pill.a{background:var(--arit-soft);color:var(--arit)}.pill.g{background:var(--geo-soft);color:var(--geo)}
+.note{background:var(--warn-bg);border-radius:10px;padding:10px 13px;font-size:.88rem}
+.formula{font:600 1rem var(--f-head);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;display:inline-block}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;background:var(--surface)}
+.item .q{font-weight:500;margin-bottom:8px}
+.item label.o{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.item.ok{border-color:var(--ok);background:var(--ok-bg)}
+.item.no{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:8px;font-size:.88rem}
+.hintbtn{background:none;border:none;color:var(--primary);font:600 .8rem var(--f-body);cursor:pointer;padding:4px 0;text-decoration:underline}
+.hint{font-size:.85rem;color:var(--muted);margin-top:4px}
+.stack{display:flex;align-items:flex-end;gap:2px;height:96px;overflow:hidden}
+.stack i{display:block;width:5px;background:var(--geo);border-radius:1px}
+svg text{fill:var(--muted);font:11px var(--f-body)}
+.err{color:var(--bad);font-weight:600;margin:8px 0 0}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.score div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.score b{display:block;font:700 1.3rem var(--f-head)}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head><body>
+<div class="wrap">
+<header class="top">
+  <span class="tag">Matematika · Kelas X MA · Inquiry learning</span>
+  <h1>Jelajah Barisan</h1>
+  <p>Selidiki sendiri bagaimana bilangan tumbuh: ditambah terus, atau dikali terus. Ikuti lima tahap penyelidikan, lalu kumpulkan hasilnya.</p>
+</header>
+<nav class="stepper" id="stepper" aria-label="Tahapan"></nav>
+
+<div id="pgno" class="hint" style="padding-top:10px"></div>
+
+<!-- 0 IDENTITAS -->
+<section class="panel" id="s-id" hidden>
+  <div class="card">
+    <h2>Identitas peserta didik</h2>
+    <p class="lead">Isi dulu sebelum mulai. Data ini ikut tercetak di berkas hasil yang kamu kumpulkan.</p>
+    <div class="grid2">
+      <label class="f">Nama lengkap<input type="text" id="nama" data-k autocomplete="off" placeholder="mis. Aisyah Putri"></label>
+      <label class="f">Kelas<input type="text" id="kelas" data-k autocomplete="off" placeholder="mis. X-3"></label>
+      <label class="f">Nomor absen<input type="number" id="absen" data-k min="1" max="60" placeholder="mis. 7"></label>
+      <label class="f">Tanggal<input type="text" id="tgl" readonly></label>
+    </div>
+    <p class="err" id="idErr" hidden></p>
+  </div>
+  <div class="card">
+    <h3>Peta penyelidikan</h3>
+    <div class="scroll"><table>
+      <tr><th>Tahap</th><th>Yang kamu lakukan</th></tr>
+      <tr><td>1 Orientasi</td><td>Mengamati dua situasi: melipat kertas dan menabung</td></tr>
+      <tr><td>2 Rumusan masalah</td><td>Menentukan pertanyaan yang akan diselidiki</td></tr>
+      <tr><td>3 Hipotesis</td><td>Membuat dugaan sebelum melihat data</td></tr>
+      <tr><td>4 Data</td><td>Bermain di laboratorium data, mengisi tabel, menemukan rumus</td></tr>
+      <tr><td>5 Kesimpulan</td><td>Menyimpulkan dan memeriksa dugaanmu</td></tr>
+      <tr><td>Latihan, Beda</td><td>Soal latihan dan cara membedakan dua jenis barisan</td></tr>
+    </table></div>
+  </div>
+  <div class="nav"><span></span><button class="btn" data-go="1">Mulai: Orientasi</button></div>
+</section>
+
+<!-- 1 ORIENTASI -->
+<section class="panel" id="s-ori" hidden>
+  <div><span class="tag">Tahap 1</span><h2>Orientasi: dua cara bilangan bertumbuh</h2>
+  <p class="lead">Coba kedua simulasi di bawah. Tekan tombolnya berkali-kali dan perhatikan angkanya.</p></div>
+  <div class="grid2">
+    <div class="card geo">
+      <h3>Simulasi 1: melipat kertas</h3>
+      <p>Kertas setebal <b>0,1 mm</b>. Setiap lipatan menumpuk kertas jadi dua lapis.</p>
+      <div class="row"><button class="btn g" id="foldBtn">Lipat kertas</button><button class="btn alt" id="foldReset">Ulangi</button></div>
+      <div class="stack" id="foldStack" aria-hidden="true"></div>
+      <p>Lipatan ke-<b id="foldN">0</b> · lapisan: <b id="foldL">1</b> · tebal: <b id="foldT">0,1</b> mm</p>
+      <p class="hint" id="foldMsg">Tekan "Lipat kertas".</p>
+    </div>
+    <div class="card arit">
+      <h3>Simulasi 2: menabung</h3>
+      <p>Pekan 1 menabung <b>Rp10.000</b>. Tiap pekan berikutnya ditambah <b>Rp5.000</b> dari pekan sebelumnya.</p>
+      <div class="row"><button class="btn a" id="savBtn">Pekan berikutnya</button><button class="btn alt" id="savReset">Ulangi</button></div>
+      <div class="scroll"><table><thead><tr><th>Pekan</th><th>Tabungan (Rp)</th><th>Selisih</th></tr></thead><tbody id="savBody"></tbody></table></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Pertanyaan orientasi</h3>
+    <label class="f">Tuliskan apa yang kamu amati dari kedua simulasi (minimal 1 kalimat). Dinilai oleh guru.
+      <textarea id="ori_obs" data-k placeholder="Contoh: pada simulasi 1 angkanya ..."></textarea></label>
+    <div id="items-ori"></div>
+  </div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><button class="btn" data-go="1">Lanjut: Rumusan masalah</button></div>
+</section>
+
+<!-- 2 RUMUSAN -->
+<section class="panel" id="s-rum" hidden>
+  <div><span class="tag">Tahap 2</span><h2>Merumuskan masalah</h2>
+  <p class="lead">Dari yang kamu amati, pertanyaan apa yang bisa dijawab dengan data? Pertanyaan yang baik dapat diuji dengan angka.</p></div>
+  <div class="card">
+    <div id="items-rum"></div>
+    <label class="f" style="margin-top:14px">Tuliskan rumusan masalahmu sendiri dengan kalimatmu. Dinilai oleh guru.
+      <textarea id="rum_own" data-k placeholder="Bagaimana ... ?"></textarea></label>
+  </div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><button class="btn" data-go="1">Lanjut: Hipotesis</button></div>
+</section>
+
+<!-- 3 HIPOTESIS -->
+<section class="panel" id="s-hip" hidden>
+  <div><span class="tag">Tahap 3</span><h2>Merumuskan hipotesis</h2>
+  <p class="lead">Hipotesis adalah dugaan sementara. Tulis dugaanmu sebelum melihat data di tahap berikutnya. Boleh salah, nanti kita periksa.</p></div>
+  <div class="card">
+    <div id="items-hip"></div>
+    <label class="f" style="margin-top:14px">Tulis hipotesismu dengan kata sendiri, beserta alasannya. Dinilai oleh guru.
+      <textarea id="hip_own" data-k placeholder="Menurutku, jika ... maka ... karena ..."></textarea></label>
+  </div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><button class="btn" data-go="1">Lanjut: Kumpulkan data</button></div>
+</section>
+
+<!-- 4 DATA -->
+<section class="panel" id="s-lab" hidden>
+  <div><span class="tag">Tahap 4</span><h2>Mengumpulkan dan menguji data</h2>
+  <p class="lead">Laboratorium ini membangkitkan barisan dari angka yang kamu atur. Gunakan untuk menguji hipotesis, lalu kerjakan misi data.</p></div>
+  <div class="card">
+    <h3>Laboratorium data</h3>
+    <div class="grid2">
+      <div>
+        <span class="pill a">Barisan aritmetika</span>
+        <label class="f" style="margin-top:8px">Suku pertama a = <output id="oAa">2</output><input type="range" id="lAa" min="-5" max="10" value="2"></label>
+        <label class="f">Beda b = <output id="oAb">3</output><input type="range" id="lAb" min="-5" max="10" value="3"></label>
+      </div>
+      <div>
+        <span class="pill g">Barisan geometri</span>
+        <label class="f" style="margin-top:8px">Suku pertama a = <output id="oGa">2</output><input type="range" id="lGa" min="1" max="10" value="2"></label>
+        <label class="f">Rasio r = <output id="oGr">2</output><input type="range" id="lGr" min="0.5" max="3" step="0.5" value="2"></label>
+      </div>
+    </div>
+    <label class="f" style="margin-top:10px">Banyak suku n = <output id="oN">8</output><input type="range" id="lN" min="3" max="10" value="8"></label>
+    <div class="scroll" style="margin-top:12px"><table id="labTable"></table></div>
+    <div class="scroll"><svg id="labChart" viewBox="0 0 560 260" width="100%" role="img" aria-label="Grafik perbandingan barisan aritmetika dan geometri"></svg></div>
+    <p class="hint" id="labInsight"></p>
+  </div>
+  <div class="card">
+    <h3>Misi data 1: lengkapi barisan</h3>
+    <p>Isi dengan menghitung sendiri. Jawabanmu diperiksa saat dikumpulkan.</p>
+    <div id="items-lab"></div>
+  </div>
+  <div class="card">
+    <h3>Misi data 2: temukan rumus sendiri</h3>
+    <p>Tidak ada rumus yang diberikan. Amati tabel di laboratorium dan dua barisan di bawah ini, lalu simpulkan polanya sendiri.</p>
+    <div class="grid2">
+      <div><span class="pill a">Barisan aritmetika (a = 5, b = 3)</span>
+        <div class="scroll"><table><tr><th>n</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>Uₙ</th><td>5</td><td>8</td><td>11</td><td>14</td><td>17</td></tr></table></div></div>
+      <div><span class="pill g">Barisan geometri (a = 2, r = 3)</span>
+        <div class="scroll"><table><tr><th>n</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>Uₙ</th><td>2</td><td>6</td><td>18</td><td>54</td><td>162</td></tr></table></div></div>
+    </div>
+    <h3 style="margin-top:16px">Aritmetika: tulis tiap suku sebagai a ditambah beberapa kali b</h3>
+    <div id="items-lab2a"></div>
+    <label class="f" style="margin-top:12px">Tuliskan rumus umum suku ke-n barisan aritmetika menurut temuanmu, dengan simbol atau kata-kata. Dinilai oleh guru.
+      <textarea id="lab_a" data-k placeholder="Uₙ = ..."></textarea></label>
+    <h3 style="margin-top:16px">Geometri: tulis tiap suku sebagai a dikali r berpangkat</h3>
+    <div id="items-lab2g"></div>
+    <label class="f" style="margin-top:12px">Tuliskan rumus umum suku ke-n barisan geometri menurut temuanmu. Dinilai oleh guru.
+      <textarea id="lab_g" data-k placeholder="Uₙ = ..."></textarea></label>
+  </div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><button class="btn" data-go="1">Lanjut: Kesimpulan</button></div>
+</section>
+
+<!-- 5 KESIMPULAN -->
+<section class="panel" id="s-kes" hidden>
+  <div><span class="tag">Tahap 5</span><h2>Menarik kesimpulan</h2>
+  <p class="lead">Kembali ke hipotesismu di tahap 3. Apa kata datanya?</p></div>
+  <div class="card">
+    <div id="items-kes"></div>
+    <label class="f" style="margin-top:14px">Apakah hipotesismu terbukti? Jelaskan dengan menyebut data dari laboratorium. Dinilai oleh guru.
+      <textarea id="kes_own" data-k placeholder="Hipotesisku terbukti / tidak terbukti karena data menunjukkan ..."></textarea></label>
+    <label class="f" style="margin-top:12px">Satu contoh barisan aritmetika dan satu contoh barisan geometri dari kehidupan sehari-hari. Dinilai oleh guru.
+      <textarea id="kes_ex" data-k></textarea></label>
+  </div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><button class="btn" data-go="1">Lanjut: Latihan soal</button></div>
+</section>
+
+<!-- 6 LATIHAN -->
+<section class="panel" id="s-lat" hidden>
+  <div><span class="tag">Latihan</span><h2>Latihan soal</h2>
+  <p class="lead">Sepuluh soal. Gunakan kertas coret-coret. Untuk jawaban pecahan tulis seperti 1/2 atau 0,5. Untuk uang tulis angkanya saja.</p></div>
+  <div class="card"><div id="items-lat"></div></div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><button class="btn" data-go="1">Lanjut: Aritmetika atau geometri?</button></div>
+</section>
+
+<!-- 7 BEDA -->
+<section class="panel" id="s-beda" hidden>
+  <div><span class="tag">Membedakan</span><h2>Kapan memakai aritmetika, kapan geometri?</h2></div>
+  <div class="card">
+    <div class="scroll"><table>
+      <tr><th></th><th>Aritmetika</th><th>Geometri</th></tr>
+      <tr><th>Pola</th><td>Ditambah bilangan tetap</td><td>Dikali bilangan tetap</td></tr>
+      <tr><th>Ciri khas</th><td>Selisih tiap dua suku berurutan sama: b = Uₙ − Uₙ₋₁</td><td>Perbandingan tiap dua suku berurutan sama: r = Uₙ / Uₙ₋₁</td></tr>
+      <tr><th>Suku ke-n</th><td>Uₙ = a + (n−1)b</td><td>Uₙ = a·rⁿ⁻¹</td></tr>
+      <tr><th>Grafik</th><td>Titik-titik segaris</td><td>Titik-titik melengkung</td></tr>
+      <tr><th>Kata kunci soal</th><td>"bertambah/berkurang sebesar", "naik Rp… tiap…"</td><td>"dua kali", "setengah dari", "naik/turun … %"</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>Pendeteksi pola</h3>
+    <p>Ketik 3 sampai 8 bilangan dipisah koma, lalu tekan tombol. Bandingkan selisih dan rasionya.</p>
+    <div class="row"><input type="text" id="detIn" value="5, 10, 20, 40" style="flex:1 1 220px" aria-label="Deretan bilangan"><button class="btn" id="detBtn">Periksa pola</button></div>
+    <p id="detOut" class="lead" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+    <h3>Tentukan jenis barisannya</h3>
+    <p>Pilih jenis barisan untuk tiap situasi.</p>
+    <div id="items-beda"></div>
+  </div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><button class="btn" data-go="1">Lanjut: Kumpulkan</button></div>
+</section>
+
+<!-- 8 KUMPULKAN -->
+<section class="panel" id="s-kum" hidden>
+  <div class="card">
+    <h2>Kumpulkan hasil</h2>
+    <p class="lead">Tekan "Kumpulkan" untuk melihat bagian yang benar dan salah beserta penjelasannya. Setelah itu unduh berkasnya dan unggah lewat Google Form.</p>
+    <div class="row"><button class="btn" id="submitBtn">Kumpulkan sekarang</button><button class="btn alt" id="reopenBtn" hidden>Buka lagi untuk revisi</button></div>
+    <p class="err" id="subErr" hidden></p>
+  </div>
+  <div id="result" hidden>
+    <div class="card"><h3>Ringkasan nilai</h3><div class="score" id="scoreBox"></div>
+      <p class="hint" style="margin-top:10px">Nilai otomatis hanya untuk soal pilihan dan isian. Kolom uraian dinilai guru.</p></div>
+    <div class="card"><h3>Pembahasan per bagian</h3><div id="review"></div></div>
+    <div class="card">
+      <h3>Kirim ke guru lewat Google Form</h3>
+      <ol>
+        <li>Tekan <b>Unduh hasil</b>. Berkas tersimpan di perangkatmu.</li>
+        <li>Tekan <b>Buka Google Form</b>, lalu unggah berkas tadi.</li>
+      </ol>
+      <div class="row"><button class="btn" id="dlPdf">Unduh hasil (.pdf)</button><button class="btn alt" id="copyBtn">Salin ringkasan</button></div>
+      <p class="hint" id="dlMsg"></p>
+      <label class="f" style="margin-top:10px">Tautan Google Form dari gurumu
+        <input type="text" id="gform" data-k placeholder="https://forms.gle/..."></label>
+      <div class="row" style="margin-top:8px"><button class="btn a" id="gfBtn">Buka Google Form</button></div>
+      <p class="err" id="gfErr" hidden></p>
+      <textarea id="fallback" readonly hidden style="margin-top:10px;min-height:160px" aria-label="Ringkasan hasil"></textarea>
+    </div>
+  </div>
+  <div class="nav"><button class="btn alt" data-go="-1">Kembali</button><span></span></div>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const GFORM_URL = ""; // guru dapat mengisi tautan Google Form di sini
+const SECS=[["id","Identitas"],["ori","1 Orientasi"],["rum","2 Rumusan"],["hip","3 Hipotesis"],["lab","4 Data"],["kes","5 Kesimpulan"],["lat","Latihan"],["beda","Beda"],["kum","Kumpulkan"]];
+const SECNAME={ori:"Tahap 1: Orientasi",rum:"Tahap 2: Rumusan masalah",hip:"Tahap 3: Hipotesis",lab:"Tahap 4: Mengumpulkan dan menguji data",kes:"Tahap 5: Kesimpulan",lat:"Latihan soal",beda:"Membedakan aritmetika dan geometri"};
+const OPEN=[["lab_a","Rumus umum aritmetika (temuan siswa)"],["lab_g","Rumus umum geometri (temuan siswa)"],["ori_obs","Pengamatan (orientasi)"],["rum_own","Rumusan masalah sendiri"],["hip_own","Hipotesis dan alasan"],["kes_own","Kesimpulan tentang hipotesis"],["kes_ex","Contoh dalam kehidupan sehari-hari"]];
+const TA=["Ditambah bilangan tetap (selisih tetap)","Dikali bilangan tetap (rasio tetap)","Tidak berpola"];
+const AG=["Aritmetika","Geometri"];
+// type: mc/sel (opts, ans=index) | num (ans=number). ok = penjelasan jika benar, no = letak kesalahan jika salah
+const ITEMS=[
+{id:"o1",s:"ori",t:"num",q:"Kertas setebal 0,1 mm dilipat berulang. Setelah 5 kali lipatan, berapa mm tebalnya?",ans:3.2,
+ ok:"Tiap lipatan menggandakan tebal: 0,1 × 2⁵ = 3,2 mm.",no:"Tiap lipatan tebal <b>dikali 2</b>, bukan ditambah 0,1. Lima lipatan: 0,1 × 2 × 2 × 2 × 2 × 2 = 3,2 mm. Jawaban 0,6 berarti kamu menambah 0,1 tiap lipatan.",hint:"Lihat simulasi: lapisan 1, 2, 4, 8, ..."},
+{id:"o2",s:"ori",t:"num",q:"Tabungan pekan ke-1 Rp10.000 dan naik Rp5.000 tiap pekan. Berapa rupiah tabungan pekan ke-4?",ans:25000,
+ ok:"10.000, 15.000, 20.000, 25.000. Ada 3 kali tambahan 5.000.",no:"Dari pekan 1 ke pekan 4 hanya ada <b>3 kali</b> penambahan, bukan 4. 10.000 + 3 × 5.000 = 25.000. Jawaban 30.000 berarti kamu menambah 4 kali.",hint:"Pekan ke-1 sudah 10.000, jadi pekan ke-4 baru 3 lompatan."},
+{id:"o3",s:"ori",t:"sel",q:"Pada simulasi menabung, nilai berubah dengan cara…",opts:TA,ans:0,
+ ok:"Selisih tiap pekan selalu 5.000, itu ciri barisan aritmetika.",no:"Pada tabungan selisih antar pekan selalu 5.000 (ditambah), bukan dikali. Lihat kolom Selisih pada tabel simulasi."},
+{id:"o4",s:"ori",t:"sel",q:"Pada simulasi melipat kertas, nilai berubah dengan cara…",opts:TA,ans:1,
+ ok:"Tebal selalu dua kali tebal sebelumnya (rasio 2), itu ciri barisan geometri.",no:"Tebal kertas bukan bertambah tetap: 0,1 → 0,2 → 0,4 → 0,8 selisihnya makin besar, sedangkan perbandingannya selalu 2."},
+{id:"r1",s:"rum",t:"mc",q:"Manakah rumusan masalah yang paling baik, yaitu dapat dijawab dengan data dari simulasi?",
+ opts:["Apakah menabung itu penting?","Bagaimana pola perubahan nilai pada tabungan dan lipatan kertas, dan bagaimana menentukan nilai pada urutan ke-n?","Siapa penemu barisan bilangan?","Kertas apa yang paling bagus untuk dilipat?"],ans:1,
+ ok:"Pertanyaan ini menyebut variabel yang diselidiki (urutan ke-n dan nilainya) dan bisa dijawab dengan tabel angka.",no:"Rumusan masalah yang baik harus dapat diuji dengan data. Pilihan lain bersifat pendapat, sejarah, atau tidak berkaitan dengan angka pada simulasi."},
+{id:"r2",s:"rum",t:"sel",q:"Dua hal yang dihubungkan dalam penyelidikan ini adalah nomor suku (n) dan…",opts:["nilai suku (Uₙ)","warna kertas","nama penabung"],ans:0,
+ ok:"Kita mencari hubungan antara n dan nilai suku Uₙ.",no:"Variabel yang diukur dalam simulasi adalah nilai pada tiap urutan (Uₙ), bukan warna atau nama."},
+{id:"h1",s:"hip",t:"sel",q:"Dugaan: pada tabungan, hubungan antar suku berurutan adalah…",opts:TA,ans:0,
+ ok:"Benar, tabungan ditambah tetap tiap pekan.",no:"Tabungan naik Rp5.000 tiap pekan, jadi yang tetap adalah selisihnya."},
+{id:"h2",s:"hip",t:"sel",q:"Dugaan: pada lipatan kertas, hubungan antar suku berurutan adalah…",opts:TA,ans:1,
+ ok:"Benar, tebal selalu dikali 2.",no:"Tebal kertas selalu menjadi dua kali lipat, jadi yang tetap adalah perbandingannya (rasio)."},
+{id:"h3",s:"hip",t:"sel",q:"Dugaan: jika dilanjutkan sampai banyak langkah (rasio lebih dari 1), nilai yang tumbuh lebih cepat adalah…",opts:["Pola tabungan (aritmetika)","Pola kertas (geometri)","Sama saja"],ans:1,
+ ok:"Perkalian berulang tumbuh makin cepat dibanding penambahan tetap. Kamu akan mengujinya di laboratorium.",no:"Penambahan tetap membuat grafik lurus, sedangkan perkalian berulang membuat lompatan makin besar. Uji di laboratorium dengan r = 2 atau 3."},
+{id:"m1",s:"lab",t:"num",q:"Barisan 3, 7, 11, 15, … Berapa suku ke-5 (U₅)?",ans:19,ok:"Beda b = 4, jadi U₅ = 15 + 4 = 19.",no:"Cari bedanya dulu: 7 − 3 = 4. U₅ = U₄ + 4 = 19."},
+{id:"m2",s:"lab",t:"num",q:"Pada barisan 3, 7, 11, 15, … berapa beda (b)-nya?",ans:4,ok:"b = 7 − 3 = 4 = 11 − 7.",no:"Beda = suku kedua dikurangi suku pertama: 7 − 3 = 4. Jangan dibagi (itu rasio)."},
+{id:"m3",s:"lab",t:"num",q:"Barisan 2, 6, 18, 54, … Berapa suku ke-5 (U₅)?",ans:162,ok:"r = 3, jadi U₅ = 54 × 3 = 162.",no:"Cari rasio dulu: 6 ÷ 2 = 3. U₅ = 54 × 3 = 162. Menambah 36 (selisih terakhir) salah, karena selisihnya tidak tetap."},
+{id:"m4",s:"lab",t:"num",q:"Pada barisan 2, 6, 18, 54, … berapa rasio (r)-nya?",ans:3,ok:"r = 6/2 = 18/6 = 54/18 = 3.",no:"Rasio = suku berikutnya dibagi suku sebelumnya: 6 ÷ 2 = 3. Jangan dikurangi (itu beda)."},
+{id:"m5",s:"lab",t:"num",q:"Aritmetika dengan a = 5 dan b = 3. Berapa U₁₀?",ans:32,ok:"U₁₀ = 5 + (10−1)·3 = 32.",no:"Pakai Uₙ = a + (n−1)b = 5 + 9·3 = 32. Kesalahan umum: memakai n·b (menjadi 35) sehingga lupa bahwa suku pertama belum ditambah apa-apa."},
+{id:"m6",s:"lab",t:"num",q:"Geometri dengan a = 2 dan r = 2. Berapa U₈?",ans:256,ok:"U₈ = 2·2⁷ = 2·128 = 256.",no:"Pakai Uₙ = a·rⁿ⁻¹ = 2·2⁷ = 256. Pangkatnya n−1 = 7, bukan 8 (itu menghasilkan 512)."},
+{id:"g1",s:"lab",t:"num",q:"U₂ = a + … × b. Isi titik-titik dengan sebuah bilangan.",ans:1,ok:"Benar, U₂ = 5 + 1 × 3 = 8.",no:"Lihat tabel: 8 = 5 + 3, jadi U₂ memuat <b>1</b> kali b."},
+{id:"g2",s:"lab",t:"num",q:"U₃ = a + … × b",ans:2,ok:"Benar, U₃ = 5 + 2 × 3 = 11.",no:"11 = 5 + 6 = 5 + 2 × 3, jadi U₃ memuat <b>2</b> kali b."},
+{id:"g3",s:"lab",t:"num",q:"Dengan pola yang sama, U₁₀ = a + … × b",ans:9,ok:"Benar, U₁₀ memuat 9 kali b.",no:"Banyaknya b selalu <b>satu kurang dari nomor suku</b>: U₂ memuat 1b, U₃ memuat 2b, jadi U₁₀ memuat 9b.",hint:"Bandingkan nomor suku dengan banyaknya b pada U₂ dan U₃."},
+{id:"g4",s:"lab",t:"expr",q:"Rumus umum: Uₙ = a + (…) × b. Isi dengan bentuk dalam n.",acc:["n-1","-1+n"],key:"n − 1",ok:"Benar, Uₙ = a + (n − 1)b. Kamu menemukan rumus umum dari data.",no:"Pola dari U₂, U₃, U₁₀ menunjukkan banyak b selalu satu kurang dari n. Jawaban n berarti kamu lupa bahwa suku pertama belum ditambah apa-apa."},
+{id:"g5",s:"lab",t:"num",q:"U₂ = a × r berpangkat …",ans:1,ok:"Benar, U₂ = 2 × 3¹ = 6.",no:"6 = 2 × 3¹, jadi pangkat r pada U₂ adalah <b>1</b>."},
+{id:"g6",s:"lab",t:"num",q:"U₃ = a × r berpangkat …",ans:2,ok:"Benar, U₃ = 2 × 3² = 18.",no:"18 = 2 × 9 = 2 × 3², jadi pangkatnya <b>2</b>."},
+{id:"g7",s:"lab",t:"num",q:"Dengan pola yang sama, U₁₀ = a × r berpangkat …",ans:9,ok:"Benar, U₁₀ = a × r⁹.",no:"Pangkat r selalu <b>satu kurang dari nomor suku</b>: U₂ berpangkat 1, U₃ berpangkat 2, jadi U₁₀ berpangkat 9.",hint:"Bandingkan nomor suku dengan pangkat r pada U₂ dan U₃."},
+{id:"g8",s:"lab",t:"expr",q:"Rumus umum: Uₙ = a × r berpangkat (…). Isi dengan bentuk dalam n.",acc:["n-1","-1+n"],key:"n − 1",ok:"Benar, Uₙ = a · rⁿ⁻¹. Kamu menemukan rumus umum dari data.",no:"Pangkat r pada U₂, U₃, U₁₀ selalu satu kurang dari n. Jawaban n berarti kamu lupa bahwa suku pertama belum dikali r sama sekali."},
+{id:"k1",s:"kes",t:"sel",q:"Barisan aritmetika memiliki … yang tetap.",opts:["selisih (beda)","rasio","jumlah"],ans:0,ok:"Benar, selisih dua suku berurutan selalu sama.",no:"Yang tetap pada aritmetika adalah selisih (beda). Rasio tetap adalah ciri geometri."},
+{id:"k2",s:"kes",t:"sel",q:"Barisan geometri memiliki … yang tetap.",opts:["selisih (beda)","rasio","jumlah"],ans:1,ok:"Benar, hasil bagi dua suku berurutan selalu sama.",no:"Yang tetap pada geometri adalah rasio (hasil bagi). Selisih tetap adalah ciri aritmetika."},
+{id:"k3",s:"kes",t:"sel",q:"Grafik titik-titik barisan aritmetika berbentuk…",opts:["Titik segaris (lurus)","Melengkung makin curam"],ans:0,ok:"Kenaikan sama tiap langkah, jadi titik-titik segaris.",no:"Pada aritmetika kenaikan tiap langkah sama besar sehingga titik-titiknya segaris. Lengkungan curam muncul pada geometri."},
+{id:"k4",s:"kes",t:"sel",q:"Grafik barisan geometri dengan r > 1 berbentuk…",opts:["Titik segaris (lurus)","Melengkung makin curam"],ans:1,ok:"Lompatan makin besar tiap langkah, grafik melengkung ke atas.",no:"Karena dikali terus, lompatan makin besar sehingga grafik melengkung makin curam, tidak lurus."},
+{id:"k5",s:"kes",t:"sel",q:"Pada barisan geometri, jika rasio r = 1 maka barisannya…",opts:["konstan (semua suku sama)","naik","turun"],ans:0,ok:"Dikali 1 tidak mengubah nilai, jadi semua suku sama.",no:"Setiap suku dikali 1 sehingga nilainya tidak berubah. Barisan naik terjadi saat r > 1 (a positif), turun saat 0 < r < 1."},
+{id:"l1",s:"lat",t:"mc",q:"Barisan 4, 9, 14, 19, … suku ke-10 adalah…",opts:["45","49","54","59"],ans:1,ok:"a = 4, b = 5. U₁₀ = 4 + 9·5 = 49.",no:"Gunakan Uₙ = a + (n−1)b = 4 + 9·5 = 49. Jawaban 54 muncul bila memakai n·b = 50 (n tidak dikurangi 1)."},
+{id:"l2",s:"lat",t:"mc",q:"Barisan 3, 6, 12, … suku ke-7 adalah…",opts:["96","192","384","21"],ans:1,ok:"r = 2. U₇ = 3·2⁶ = 192.",no:"r = 2, Uₙ = a·rⁿ⁻¹ = 3·2⁶ = 3·64 = 192. Pangkat 7 menghasilkan 384, dan 21 berasal dari penjumlahan (cara aritmetika)."},
+{id:"l3",s:"lat",t:"num",q:"Barisan aritmetika dengan U₃ = 11 dan U₇ = 23. Berapa U₁₀?",ans:32,ok:"U₇ − U₃ = 4b = 12 sehingga b = 3. a = 11 − 2·3 = 5. U₁₀ = 5 + 27 = 32.",no:"Selisih U₇ dan U₃ adalah <b>4 beda</b> (7 − 3 = 4), jadi 4b = 12 dan b = 3. Lalu a = U₃ − 2b = 5 dan U₁₀ = 5 + 9·3 = 32."},
+{id:"l4",s:"lat",t:"num",q:"Barisan geometri dengan U₂ = 6 dan U₅ = 162. Berapa rasionya?",ans:3,ok:"U₅/U₂ = r³ = 27, sehingga r = 3.",no:"Bagi U₅ dengan U₂: 162/6 = 27 = r³ (selisih indeks 5 − 2 = 3), jadi r = ∛27 = 3. Membagi 27 dengan 3 atau mengambil akar kuadrat adalah salah langkah."},
+{id:"l5",s:"lat",t:"mc",q:"Manakah yang merupakan barisan aritmetika?",opts:["2, 4, 8, 16","1, 4, 9, 16","7, 4, 1, −2","1, −1, 1, −1"],ans:2,ok:"7, 4, 1, −2 selisihnya selalu −3.",no:"Cek selisih: 2,4,8,16 selisihnya 2,4,8 (tidak tetap, geometri); 1,4,9,16 selisihnya 3,5,7 (tidak tetap); 1,−1,1,−1 geometri dengan r = −1. Hanya 7,4,1,−2 yang selisihnya tetap (−3)."},
+{id:"l6",s:"lat",t:"num",q:"Barisan aritmetika dengan suku pertama 7 dan beda −2. Berapa suku ke-12?",ans:-15,ok:"U₁₂ = 7 + 11·(−2) = −15.",no:"Pakai Uₙ = a + (n−1)b = 7 + 11·(−2) = −15. Periksa tanda: beda negatif membuat barisan turun, dan pengalinya 11, bukan 12."},
+{id:"l7",s:"lat",t:"num",q:"Barisan geometri dengan suku pertama 81 dan rasio 1/3. Berapa suku ke-5?",ans:1,ok:"U₅ = 81·(1/3)⁴ = 81/81 = 1.",no:"Pakai Uₙ = a·rⁿ⁻¹ = 81·(1/3)⁴ = 81 · 1/81 = 1. Pangkatnya 4 (n−1), bukan 5, dan pecahan dipangkatkan seluruhnya."},
+{id:"l8",s:"lat",t:"num",q:"Gaji awal Rp3.000.000 naik Rp250.000 tiap tahun. Berapa rupiah gaji pada tahun ke-6?",ans:4250000,ok:"Aritmetika: 3.000.000 + 5·250.000 = 4.250.000.",no:"Tahun ke-6 hanya mengalami <b>5 kali</b> kenaikan: 3.000.000 + 5·250.000 = 4.250.000. Jika kamu menjawab 4.500.000, kamu memakai 6 kali kenaikan."},
+{id:"l9",s:"lat",t:"num",q:"Bakteri berjumlah 500 dan menjadi dua kali lipat tiap jam. Berapa jumlahnya 4 jam kemudian?",ans:8000,ok:"Geometri: 500 · 2⁴ = 8.000. (4 jam kemudian = suku ke-5.)",no:"Jumlah awal 500 adalah U₁. Empat jam kemudian berarti 4 kali dikali 2: 500 · 2⁴ = 8.000. Jawaban 4.000 muncul jika memakai 2³ (hanya 3 kali)."},
+{id:"l10",s:"lat",t:"num",q:"Barisan 64, 32, 16, … Berapa rasionya?",ans:0.5,ok:"r = 32/64 = 1/2. Rasio boleh pecahan, barisannya menurun.",no:"Rasio = 32 ÷ 64 = 1/2 (atau 0,5), bukan −32 (itu beda). Rasio kurang dari 1 membuat barisan turun."},
+{id:"s1",s:"beda",t:"sel",q:"Tarif parkir naik Rp2.000 tiap jam.",opts:AG,ans:0,ok:"Ditambah tetap tiap jam, jadi aritmetika.",no:"Kata kunci 'naik Rp2.000' berarti penambahan tetap, jadi aritmetika."},
+{id:"s2",s:"beda",t:"sel",q:"Harga mesin turun 10% tiap tahun.",opts:AG,ans:1,ok:"Turun 10% berarti dikali 0,9 tiap tahun (rasio 0,9), jadi geometri.",no:"Persen berarti perkalian dengan faktor tetap (× 0,9), bukan pengurangan nominal tetap. Jadi geometri."},
+{id:"s3",s:"beda",t:"sel",q:"Sebuah sel membelah menjadi dua tiap 20 menit.",opts:AG,ans:1,ok:"Dikali 2 tiap langkah, geometri.",no:"Membelah jadi dua berarti dikali 2 tiap langkah, geometri."},
+{id:"s4",s:"beda",t:"sel",q:"Baris pertama gedung bioskop 12 kursi, tiap baris berikutnya lebih banyak 2 kursi.",opts:AG,ans:0,ok:"Bertambah 2 tiap baris, aritmetika.",no:"'Lebih banyak 2 kursi' adalah penambahan tetap, aritmetika."},
+{id:"s5",s:"beda",t:"sel",q:"Bola dijatuhkan dan memantul setinggi 3/4 tinggi pantulan sebelumnya.",opts:AG,ans:1,ok:"Dikali 3/4 tiap pantulan, geometri.",no:"Ketinggian dikali 3/4 tiap pantulan, bukan dikurangi nilai tetap. Geometri."},
+{id:"s6",s:"beda",t:"sel",q:"Menabung: bulan pertama Rp50.000, tiap bulan menabung Rp10.000 lebih banyak dari bulan lalu.",opts:AG,ans:0,ok:"Ditambah 10.000 tiap bulan, aritmetika.",no:"'Rp10.000 lebih banyak' adalah penambahan tetap, aritmetika."},
+{id:"s7",s:"beda",t:"sel",q:"Uang di bank berbunga majemuk 5% per tahun.",opts:AG,ans:1,ok:"Saldo dikali 1,05 tiap tahun, geometri.",no:"Bunga majemuk berarti saldo dikali 1,05 tiap tahun, geometri. Bunga tunggal barulah aritmetika."},
+{id:"s8",s:"beda",t:"sel",q:"Tinggi tumpukan kursi plastik bertambah 5 cm setiap satu kursi ditambahkan.",opts:AG,ans:0,ok:"Penambahan tetap 5 cm, aritmetika.",no:"Setiap kursi menambah tinggi 5 cm (tetap), aritmetika."}
+];
+const BYID={};ITEMS.forEach(i=>BYID[i.id]=i);
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{if(!isFinite(n))return String(n);return (Math.round(n*1e6)/1e6).toLocaleString('id-ID',{maximumFractionDigits:6})};
+let S={};try{S=JSON.parse(localStorage.getItem('jb_state')||'{}')||{}}catch(e){S={}}
+const persist=()=>{try{localStorage.setItem('jb_state',JSON.stringify(S))}catch(e){}};
+
+/* ---------- render soal ---------- */
+const LAYOUT={ori:['o1','o2','o3','o4'],rum:['r1','r2'],hip:['h1','h2','h3'],lab:['m1','m2','m3','m4','m5','m6'],lab2a:['g1','g2','g3','g4'],lab2g:['g5','g6','g7','g8'],kes:['k1','k2','k3','k4','k5'],
+ lat:['l1','l2','l3','l4','l5','l6','l7','l8','l9','l10'],beda:['s1','s2','s3','s4','s5','s6','s7','s8']};
+function renderItem(it,no){
+  let body='';
+  if(it.t==='mc')body=it.opts.map((o,i)=>`<label class="o"><input type="radio" name="${it.id}" value="${i}" data-k><span>${String.fromCharCode(65+i)}. ${o}</span></label>`).join('');
+  else if(it.t==='sel')body=`<select id="${it.id}" data-k aria-label="Jawaban nomor ${no}"><option value="">Pilih jawaban</option>${it.opts.map((o,i)=>`<option value="${i}">${o}</option>`).join('')}</select>`;
+  else body=`<input type="text" id="${it.id}" data-k inputmode="decimal" autocomplete="off" placeholder="${it.t==='expr'?'mis. n+2':'Tulis jawabanmu'}" aria-label="Jawaban nomor ${no}" style="max-width:240px">`;
+  const hint=it.hint?`<button type="button" class="hintbtn" data-hint="${it.id}">Lihat petunjuk</button><div class="hint" id="h-${it.id}" hidden>${it.hint}</div>`:'';
+  return `<div class="item" id="it-${it.id}"><div class="q">${no}. ${it.q}</div>${body}${hint}<div class="fb" id="fb-${it.id}" hidden></div></div>`;
+}
+Object.keys(LAYOUT).forEach(k=>{const c=$('items-'+k);if(c)c.innerHTML=LAYOUT[k].map((id,i)=>renderItem(BYID[id],i+1)).join('')});
+
+/* ---------- simpan / pulihkan ---------- */
+if(!S.gform&&GFORM_URL)S.gform=GFORM_URL;
+Object.keys(S).forEach(k=>{const el=$(k);if(el&&el.tagName!=='DIV'){el.value=S[k]}else{const r=document.querySelector(`input[type=radio][name="${k}"][value="${S[k]}"]`);if(r)r.checked=true}});
+function onChange(e){const t=e.target;if(!t.dataset||t.dataset.k===undefined)return;if(t.type==='radio')S[t.name]=t.value;else S[t.id]=t.value;persist();markDone()}
+document.addEventListener('input',onChange);document.addEventListener('change',onChange);
+$('tgl').value=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+/* ---------- navigasi ---------- */
+let cur=0;const st=$('stepper');const SLUG=['identitas','orientasi','rumusan','hipotesis','data','kesimpulan','latihan','beda','kumpulkan'];
+SECS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s[1];b.dataset.i=i;st.appendChild(b)});
+function show(i){cur=Math.max(0,Math.min(SECS.length-1,i));
+  SECS.forEach((s,j)=>{$('s-'+s[0]).hidden=j!==cur});
+  [...st.children].forEach((b,j)=>{if(j===cur){b.setAttribute('aria-current','step');b.scrollIntoView({block:'nearest',inline:'center'})}else b.removeAttribute('aria-current')});
+  $('pgno').textContent='Halaman '+(cur+1)+' dari '+SECS.length+': '+SECS[cur][1];
+  if(location.hash!=='#'+SLUG[cur])location.hash=SLUG[cur];
+  window.scrollTo({top:0});}
+window.addEventListener('hashchange',()=>{const i=SLUG.indexOf(location.hash.slice(1));if(i>=0&&i!==cur)show(i)});
+st.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){show(cur+ +g.dataset.go);return}
+  const h=e.target.closest('[data-hint]');if(h){const d=$('h-'+h.dataset.hint);d.hidden=!d.hidden;h.textContent=d.hidden?'Lihat petunjuk':'Sembunyikan petunjuk'}
+});
+function ans(it){if(it.t==='mc'){const r=document.querySelector(`input[name="${it.id}"]:checked`);return r?r.value:''}return($(it.id).value||'').trim()}
+function markDone(){[...st.children].forEach((b,j)=>{const k=SECS[j][0];let ids=[];
+  if(k==='lab')ids=LAYOUT.lab.concat(LAYOUT.lab2a,LAYOUT.lab2g);else if(LAYOUT[k])ids=LAYOUT[k];else if(k==='id')ids=null;
+  const ok=ids===null?($('nama').value&&$('kelas').value&&$('absen').value):ids.length&&ids.every(id=>ans(BYID[id])!=='');
+  b.classList.toggle('done',!!ok)})}
+{const i=SLUG.indexOf(location.hash.slice(1));show(i>=0?i:0)}markDone();
+
+/* ---------- simulasi 1: lipat kertas ---------- */
+let fold=0;
+function drawFold(){const t=0.1*Math.pow(2,fold);
+  $('foldN').textContent=fold;$('foldL').textContent=fmt(Math.pow(2,fold));$('foldT').textContent=fmt(t);
+  let h='';for(let i=0;i<=fold;i++){const px=Math.max(3,Math.round(0.1*Math.pow(2,i)/102.4*92));h+=`<i style="height:${px}px;width:20px" title="lipatan ${i}"></i>`}
+  $('foldStack').innerHTML=h;
+  $('foldBtn').disabled=fold>=10;
+  $('foldMsg').textContent=fold===0?'Tekan "Lipat kertas".':fold<5?'Tebal sekarang dua kali tebal sebelumnya.':fold<10?'Baru '+fold+' lipatan, tebal sudah '+fmt(t)+' mm. Terus lipat!':'10 lipatan: '+fmt(t)+' mm, kira-kira 10 cm. Secara teori 42 lipatan sudah melewati jarak Bumi ke Bulan.';}
+$('foldBtn').onclick=()=>{if(fold<10)fold++;drawFold()};$('foldReset').onclick=()=>{fold=0;drawFold()};drawFold();
+
+/* ---------- simulasi 2: menabung ---------- */
+let wk=1;
+function drawSav(){let h='';for(let i=1;i<=wk;i++){h+=`<tr><td>${i}</td><td>${fmt(10000+(i-1)*5000)}</td><td>${i===1?'-':'+5.000'}</td></tr>`}
+  $('savBody').innerHTML=h;$('savBtn').disabled=wk>=12}
+$('savBtn').onclick=()=>{if(wk<12)wk++;drawSav()};$('savReset').onclick=()=>{wk=1;drawSav()};drawSav();
+
+/* ---------- laboratorium ---------- */
+const L={aa:'lAa',ab:'lAb',ga:'lGa',gr:'lGr',n:'lN'};
+function seq(){const aa=+$('lAa').value,ab=+$('lAb').value,ga=+$('lGa').value,gr=+$('lGr').value,n=+$('lN').value;
+  const A=[],G=[];for(let i=1;i<=n;i++){A.push(aa+(i-1)*ab);G.push(ga*Math.pow(gr,i-1))}return{aa,ab,ga,gr,n,A,G}}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
+function drawLab(){const q=seq();
+  $('oAa').textContent=q.aa;$('oAb').textContent=q.ab;$('oGa').textContent=q.ga;$('oGr').textContent=fmt(q.gr);$('oN').textContent=q.n;
+  let h='<thead><tr><th>n</th><th>Aritmetika Uₙ</th><th>selisih</th><th>Geometri Uₙ</th><th>rasio</th></tr></thead><tbody>';
+  for(let i=0;i<q.n;i++){h+=`<tr><td>${i+1}</td><td>${fmt(q.A[i])}</td><td>${i?fmt(q.A[i]-q.A[i-1]):'-'}</td><td>${fmt(q.G[i])}</td><td>${i?fmt(q.G[i]/q.G[i-1]):'-'}</td></tr>`}
+  $('labTable').innerHTML=h+'</tbody>';
+  const all=q.A.concat(q.G);let lo=Math.min(0,...all),hi=Math.max(...all);if(hi===lo)hi=lo+1;
+  const step=niceStep((hi-lo)/4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const X0=52,X1=545,Y0=232,Y1=16,xs=i=>X0+(q.n===1?0:i*(X1-X0)/(q.n-1)),ys=v=>Y0-(v-lo)/(hi-lo)*(Y0-Y1);
+  let s='';for(let v=lo;v<=hi+1e-9;v+=step){s+=`<line x1="${X0}" x2="${X1}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)" stroke-width="1"/><text x="${X0-6}" y="${ys(v)+4}" text-anchor="end">${fmt(v)}</text>`}
+  for(let i=0;i<q.n;i++)s+=`<text x="${xs(i)}" y="252" text-anchor="middle">${i+1}</text>`;
+  const line=(arr,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${arr.map((v,i)=>xs(i)+','+ys(v)).join(' ')}"/>`+arr.map((v,i)=>`<circle cx="${xs(i)}" cy="${ys(v)}" r="${i===arr.length-1?5:3.5}" fill="${c}"/>`).join('');
+  s+=line(q.A,'var(--arit)')+line(q.G,'var(--geo)');
+  s+=`<text x="${X0+8}" y="12" style="fill:var(--arit);font-weight:600">Aritmetika</text><text x="${X0+90}" y="12" style="fill:var(--geo);font-weight:600">Geometri</text>`;
+  $('labChart').innerHTML=s;
+  const a=q.A[q.n-1],g=q.G[q.n-1];let cross=0;for(let i=1;i<q.n;i++){if(q.G[i]>q.A[i]&&q.G[0]<=q.A[0]){cross=i+1;break}}
+  $('labInsight').textContent=`Pada n = ${q.n}: aritmetika ${fmt(a)}, geometri ${fmt(g)}. `+(cross?`Geometri mulai melampaui aritmetika pada suku ke-${cross}.`:g>a?'Geometri sudah lebih besar sejak awal.':'Geometri belum melampaui aritmetika. Coba perbesar r atau n.');}
+['lAa','lAb','lGa','lGr','lN'].forEach(id=>$(id).addEventListener('input',drawLab));drawLab();
+
+/* ---------- pendeteksi pola ---------- */
+$('detBtn').onclick=()=>{const v=$('detIn').value.split(/[,;\s]+/).filter(Boolean).map(x=>Number(x.replace(',','.')));
+  const o=$('detOut');if(v.length<3||v.some(isNaN)||v.length>8){o.textContent='Masukkan 3 sampai 8 bilangan yang dipisah koma.';return}
+  const d=[],r=[];for(let i=1;i<v.length;i++){d.push(v[i]-v[i-1]);r.push(v[i-1]===0?NaN:v[i]/v[i-1])}
+  const same=a=>a.every(x=>!isNaN(x)&&Math.abs(x-a[0])<1e-9);
+  let verdict;if(same(d))verdict=`<span class="pill a">Aritmetika</span> selisih selalu ${fmt(d[0])}.`;
+  else if(same(r))verdict=`<span class="pill g">Geometri</span> rasio selalu ${fmt(r[0])}.`;else verdict='Bukan aritmetika dan bukan geometri: selisih dan rasionya tidak tetap.';
+  o.innerHTML=`Selisih: ${d.map(fmt).join(', ')}<br>Rasio: ${r.map(x=>isNaN(x)?'tak terdefinisi':fmt(x)).join(', ')}<br><b>Hasil:</b> ${verdict}`};
+$('detBtn').click();
+
+/* ---------- penilaian ---------- */
+function parseNum(s){s=String(s).trim().toLowerCase().replace(/^rp\.?/,'').replace(/\s/g,'');if(!s)return null;
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');
+  const m=s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m)return +m[2]===0?null:(+m[1])/(+m[2]);
+  const n=Number(s);return isNaN(n)?null:n}
+function gradeItem(it){const a=ans(it);
+  const key=it.t==='expr'?it.key:it.t==='num'?fmt(it.ans):(it.t==='mc'?String.fromCharCode(65+it.ans)+'. ':'')+it.opts[it.ans];
+  if(a==='')return{st:'empty',user:'(kosong)',key};
+  if(it.t==='expr'){const z=a.toLowerCase().replace(/[−–]/g,'-').replace(/[\s()]/g,'');return{st:it.acc.indexOf(z)>=0?'ok':'no',user:a,key:it.key}}
+  if(it.t==='num'){const n=parseNum(a);return{st:n!==null&&Math.abs(n-it.ans)<1e-6?'ok':'no',user:a,key}}
+  const i=+a;return{st:i===it.ans?'ok':'no',user:(it.t==='mc'?String.fromCharCode(65+i)+'. ':'')+it.opts[i],key}}
+const SECKEYS=['ori','rum','hip','lab','kes','lat','beda'];
+const idsOf=k=>k==='lab'?LAYOUT.lab.concat(LAYOUT.lab2a,LAYOUT.lab2g):LAYOUT[k];
+const plain=h=>h.replace(/<[^>]+>/g,'');
+let R=null,locked=false;
+function lock(v){locked=v;document.querySelectorAll('.item input,.item select').forEach(e=>e.disabled=v);
+  $('submitBtn').hidden=v;$('reopenBtn').hidden=!v}
+function computeAll(){const out={secs:[],tot:0,ok:0,open:[]};
+  SECKEYS.forEach(k=>{const rows=idsOf(k).map(id=>{const it=BYID[id],g=gradeItem(it);return Object.assign({it},g)});
+    const ok=rows.filter(r=>r.st==='ok').length;out.secs.push({k,rows,ok,n:rows.length});out.tot+=rows.length;out.ok+=ok});
+  OPEN.forEach(o=>out.open.push({label:o[1],text:($(o[0]).value||'').trim()}));
+  out.score=Math.round(out.ok/out.tot*100);
+  out.id={nama:$('nama').value.trim(),kelas:$('kelas').value.trim(),absen:$('absen').value.trim(),tgl:$('tgl').value};return out}
+function paintItems(r){r.secs.forEach(s=>s.rows.forEach(x=>{const el=$('it-'+x.it.id),fb=$('fb-'+x.it.id);
+  el.classList.remove('ok','no');if(x.st==='ok')el.classList.add('ok');else el.classList.add('no');
+  fb.hidden=false;
+  fb.innerHTML=x.st==='ok'?`<b style="color:var(--ok)">✓ Benar.</b> ${x.it.ok}`
+   :`<b style="color:var(--bad)">✗ ${x.st==='empty'?'Belum dijawab.':'Belum tepat.'}</b> Jawabanmu: <b>${esc(x.user)}</b>. Jawaban benar: <b>${esc(x.key)}</b>.<br><b>Letak kesalahan:</b> ${x.it.no}`}))}
+function paintReview(r){
+  $('scoreBox').innerHTML=`<div><span class="hint">Nilai otomatis</span><b>${r.score}</b></div><div><span class="hint">Benar</span><b>${r.ok} dari ${r.tot}</b></div>`+
+   r.secs.map(s=>`<div><span class="hint">${esc(SECNAME[s.k])}</span><b>${s.ok}/${s.n}</b></div>`).join('');
+  $('review').innerHTML=r.secs.map(s=>`<details ${s.ok<s.n?'open':''}><summary>${esc(SECNAME[s.k])}: ${s.ok} dari ${s.n} benar</summary>`+
+   s.rows.map((x,i)=>`<div class="item ${x.st==='ok'?'ok':'no'}"><div class="q">${i+1}. ${x.it.q}</div>`+
+    (x.st==='ok'?`<div class="fb"><b style="color:var(--ok)">✓ Benar</b> (${esc(x.user)}). ${x.it.ok}</div>`:
+     `<div class="fb"><b style="color:var(--bad)">✗ ${x.st==='empty'?'Belum dijawab':'Salah'}</b>. Jawabanmu: ${esc(x.user)}. Benar: ${esc(x.key)}.<br><b>Letak kesalahan:</b> ${x.it.no}</div>`)+`</div>`).join('')+`</details>`).join('')+
+   `<details><summary>Kolom uraian (dinilai guru)</summary>`+r.open.map(o=>`<p><b>${esc(o.label)}</b>: ${o.text?'terisi':'<span style="color:var(--bad)">belum diisi</span>'}</p>`).join('')+`</details>`}
+$('submitBtn').onclick=()=>{
+  const e=$('subErr');e.hidden=true;
+  if(!$('nama').value.trim()||!$('kelas').value.trim()||!$('absen').value.trim()){
+    $('idErr').textContent='Lengkapi nama, kelas, dan nomor absen sebelum mengumpulkan.';$('idErr').hidden=false;show(0);return}
+  $('idErr').hidden=true;
+  R=computeAll();paintItems(R);paintReview(R);lock(true);$('result').hidden=false;$('dlMsg').textContent='';
+  const blank=R.secs.reduce((a,s)=>a+s.rows.filter(x=>x.st==='empty').length,0);
+  if(blank){e.textContent=`${blank} soal belum dijawab dan dihitung salah. Kamu bisa membuka lagi untuk revisi.`;e.hidden=false}
+  $('result').scrollIntoView({behavior:'smooth',block:'start'})};
+$('reopenBtn').onclick=()=>{lock(false);document.querySelectorAll('.item').forEach(e=>e.classList.remove('ok','no'));document.querySelectorAll('.fb').forEach(e=>e.hidden=true);$('result').hidden=true;$('subErr').hidden=true};
+
+/* ---------- laporan & unduhan ---------- */
+function textReport(r){const L=[];L.push('HASIL JELAJAH BARISAN (Barisan Aritmetika dan Geometri, Kelas X MA)');
+  L.push(`Nama: ${r.id.nama}`,`Kelas: ${r.id.kelas}`,`No. absen: ${r.id.absen}`,`Tanggal: ${r.id.tgl}`,`Nilai otomatis: ${r.score} (${r.ok} dari ${r.tot} benar)`,'');
+  r.secs.forEach(s=>{L.push(`${SECNAME[s.k]}: ${s.ok}/${s.n}`);s.rows.forEach((x,i)=>L.push(`  ${i+1}. ${x.st==='ok'?'BENAR':'SALAH'} | jawaban: ${x.user} | kunci: ${x.key}`));L.push('')});
+  L.push('JAWABAN URAIAN');r.open.forEach(o=>L.push(`- ${o.label}: ${o.text||'(kosong)'}`));return L.join('\n')}
+function asc(h){let t=String(h).replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const sup={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','ⁿ':'n','⁻':'-'},sub={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n'};
+  t=t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁻]+/g,m=>{const v=[...m].map(c=>sup[c]).join('');return v.length>1?'^('+v+')':'^'+v});
+  t=t.replace(/[₀-₉ₙ]+/g,m=>[...m].map(c=>sub[c]).join(''));
+  return t.replace(/[−–]/g,'-').replace(/[·×]/g,'x').replace(/÷/g,':').replace(/≈/g,'~').replace(/∛/g,'akar pangkat 3 dari ').replace(/→/g,'->').replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'')}
+function makePdf(r){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
+  const d=new J({unit:'pt',format:'a4'}),W=595,M=44,TW=W-2*M;let y=M;
+  const need=h=>{if(y+h>842-M){d.addPage();y=M}};
+  const tx=(t,o)=>{o=o||{};d.setFont('helvetica',o.b?'bold':'normal');d.setFontSize(o.s||10);d.setTextColor.apply(d,o.c||[22,32,46]);
+    const ls=d.splitTextToSize(asc(t),TW-(o.i||0)),lh=(o.s||10)*1.35;ls.forEach(l=>{need(lh);d.text(l,M+(o.i||0),y+(o.s||10));y+=lh});y+=o.g||0};
+  tx('Hasil Jelajah Barisan',{s:18,b:1,g:2});tx('Barisan Aritmetika dan Geometri - Kelas X MA',{s:10,c:[86,98,117],g:8});
+  tx('Nama: '+r.id.nama);tx('Kelas: '+r.id.kelas+'    No. absen: '+r.id.absen);tx('Tanggal: '+r.id.tgl,{g:4});
+  tx('Nilai otomatis: '+r.score+'  ('+r.ok+' dari '+r.tot+' soal benar)',{s:13,b:1,g:6});
+  r.secs.forEach(s=>{need(40);y+=8;tx(SECNAME[s.k]+': '+s.ok+' / '+s.n,{s:12,b:1,g:3});
+    s.rows.forEach((x,i)=>{const ok=x.st==='ok',c=ok?[21,128,61]:[185,28,28];
+      tx((i+1)+'. ['+(ok?'BENAR':x.st==='empty'?'KOSONG':'SALAH')+'] '+x.it.q,{b:1,c:c});
+      tx('Jawabanmu: '+x.user+(ok?'':'   |   Jawaban benar: '+x.key),{i:14});
+      tx((ok?'Penjelasan: '+x.it.ok:'Letak kesalahan: '+x.it.no),{i:14,s:9,c:[86,98,117],g:5})})});
+  need(40);y+=10;tx('Jawaban uraian (dinilai guru)',{s:12,b:1,g:3});
+  r.open.forEach(o=>{tx(o.label,{b:1});tx(o.text||'(kosong)',{i:14,g:5})});
+  return d.output('arraybuffer')}
+let DL=null;
+try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const safe=s=>String(s).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'x';
+function fileBase(){return `Hasil_Barisan_${safe(R.id.nama)}_Kelas_${safe(R.id.kelas)}_Absen_${safe(R.id.absen)}`}
+function fallback(msg){const f=$('fallback');f.value=textReport(R);f.hidden=false;$('dlMsg').textContent=msg}
+function doSave(ext,data){if(!R)return;
+  if(!DL){try{const bl=new Blob([data],{type:'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fileBase()+'.'+ext;document.body.appendChild(a);a.click();a.remove();$('dlMsg').textContent='Berkas PDF diunduh. Sekarang unggah ke Google Form.'}catch(e){fallback('Unduhan gagal. Salin teks di bawah, lalu tempel atau simpan sendiri.')}return}
+  DL.save({filename:fileBase()+'.'+ext,data}).then(()=>{$('dlMsg').textContent='Berkas siap. Sekarang unggah ke Google Form.'}).catch(err=>{
+    const c=err&&err.code;$('dlMsg').textContent=c==='declined'?'Unduhan dibatalkan. Tekan tombolnya lagi bila ingin menyimpan.':'Unduhan gagal ('+(c||'tidak diketahui')+'). Gunakan tombol Salin ringkasan.';if(c!=='declined')fallback($('dlMsg').textContent)})}
+$('dlPdf').onclick=()=>{if(!R)return;let p=null;try{p=makePdf(R)}catch(e){p=null}
+  if(!p){fallback('PDF tidak dapat dibuat di tampilan ini. Salin teks di bawah, lalu tempel atau simpan sendiri.');return}doSave('pdf',p)};
+$('copyBtn').onclick=()=>{const t=textReport(R);
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('dlMsg').textContent='Ringkasan tersalin.'}).catch(()=>fallback('Salin manual teks di bawah ini.'))};
+$('gfBtn').onclick=()=>{const u=($('gform').value||'').trim(),e=$('gfErr');
+  if(!/^https:\/\/[^\s]+$/.test(u)){e.textContent='Tempel dulu tautan Google Form dari gurumu (diawali https://).';e.hidden=false;return}
+  e.hidden=true;let a=$('gfLink');if(!a){a=document.createElement('a');a.id='gfLink';a.target='_blank';a.rel='noopener noreferrer';a.className='btn';a.style.display='inline-block';a.style.marginTop='8px';a.style.textDecoration='none';$('gfErr').after(a)}
+  a.href=u;a.textContent='Klik untuk membuka Google Form';a.click()};
+})();
+</script>
+
+</body></html>
